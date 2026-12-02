@@ -1,10 +1,25 @@
 # TeleVault
 
+[![Latest Release](https://img.shields.io/github/v/release/ShahtabSaif/TeleVault?label=Download%20APK&color=2ea44f)](https://github.com/ShahtabSaif/TeleVault/releases/latest)
+![Platform](https://img.shields.io/badge/Platform-Android%207.0%2B-blue)
+![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF)
+
 **Minimalist cloud storage for Android, powered by your own Telegram Saved Messages.**
 
 TeleVault turns your Telegram *Saved Messages* into a file manager. Your files live in Telegram (up to 2 GB each, with no storage fee). TeleVault adds the organisation layer on top: folders, tags, stars, trash, search, categories and previews. That metadata is kept in Cloud Firestore and tied to your Google account.
 
 > Files never pass through a TeleVault server. The app talks to Telegram directly from your device using TDLib. Only file *metadata* (name, size, tags, folder, Telegram message ID) is stored in Firestore.
+
+## Download
+
+You can install the latest prebuilt Android APK directly from the [GitHub Releases](https://github.com/ShahtabSaif/TeleVault/releases/latest) page:
+
+1. Open the [**Latest Release**](https://github.com/ShahtabSaif/TeleVault/releases/latest) page and download the `.apk` file under **Assets**.
+2. Open the downloaded file on your Android device (Android 7.0 / API 24 or higher) and allow **Install from unknown sources** if prompted.
+3. Launch **TeleVault** and sign in with your Google account (or explore **Demo mode** right away).
+4. Go to **Settings** and enter your personal Telegram **API ID**, **API hash** (from [my.telegram.org](https://my.telegram.org)), and phone number to link your Saved Messages.
+
+*(Want to compile it yourself? Follow the [Build from source](#build-from-source) instructions below.)*
 
 ## Features
 
@@ -46,7 +61,7 @@ firestore.rules        Firestore security rules
 firestore.test.js      Rules unit tests (Firebase emulator)
 ```
 
-## Getting started
+## Build from source
 
 ### Prerequisites
 
