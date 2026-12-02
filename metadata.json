@@ -1,0 +1,6 @@
+{
+  "name": "TeleVault",
+  "description": "Minimalist cloud storage manager powered by Telegram Bot API and Firebase Firestore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

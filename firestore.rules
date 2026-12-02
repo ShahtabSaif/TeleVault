@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidFolder(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.colorHex is string && data.colorHex.size() >= 4 && data.colorHex.size() <= 16 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 180 &&
+             data.size is int && data.size >= 0 &&
+             data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 120 &&
+             data.category in ['DOCUMENTS', 'IMAGES', 'VIDEOS', 'AUDIO', 'ARCHIVES'] &&
+             (!('folderId' in data) || (data.folderId is string && data.folderId.size() >= 1 && data.folderId.size() <= 128)) &&
+             data.tags is list && data.tags.size() <= 10 &&
+             (data.tags.size() == 0 || data.tags[0] is string) &&
+             data.starred is bool &&
+             data.trashed is bool &&
+             data.telegramFileId is string && data.telegramFileId.size() <= 256 &&
+             data.telegramMessageId is int && data.telegramMessageId >= 0 &&
+             data.note is string && data.note.size() <= 1000 &&
+             (!('demoPreviewKey' in data) || (data.demoPreviewKey is string && data.demoPreviewKey.size() <= 64)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/folders/{folderId} {
+      allow get: if isOwner(userId) && isValidId(folderId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(folderId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'colorHex', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'colorHex', 'createdAt', 'updatedAt']) &&
+                       isValidFolder(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(folderId) &&
+                       isValidFolder(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'colorHex', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(folderId);
+    }
+
+    match /users/{userId}/files/{fileId} {
+      allow get: if isOwner(userId) && isValidId(fileId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(fileId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'size', 'mimeType', 'category',
+                         'tags', 'starred', 'trashed', 'telegramFileId',
+                         'telegramMessageId', 'note', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'size', 'mimeType', 'category',
+                         'folderId', 'tags', 'starred', 'trashed', 'telegramFileId',
+                         'telegramMessageId', 'note', 'demoPreviewKey',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidFile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(fileId) &&
+                       isValidFile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().size == existing().size &&
+                       incoming().mimeType == existing().mimeType &&
+                       incoming().category == existing().category &&
+                       incoming().telegramFileId == existing().telegramFileId &&
+                       incoming().telegramMessageId == existing().telegramMessageId &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'folderId', 'tags', 'note', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['starred', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['trashed', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['folderId', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['tags', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(fileId);
+    }
+  }
+}

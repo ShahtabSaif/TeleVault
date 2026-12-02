@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "VaultFolder": {
+      "title": "VaultFolder",
+      "description": "Virtual folder used to organize files stored in Telegram",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Folder display name (1-60 chars)"
+        },
+        "colorHex": {
+          "type": "string",
+          "description": "Accent color hex string for folder icon"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of folder creation (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last folder update (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": ["userId", "name", "colorHex", "createdAt", "updatedAt"]
+    },
+    "VaultFile": {
+      "title": "VaultFile",
+      "description": "Metadata index record for a file stored in a Telegram channel",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "name": {
+          "type": "string",
+          "description": "File name including extension (1-180 chars)"
+        },
+        "size": {
+          "type": "integer",
+          "description": "Exact file size in bytes"
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "MIME type string"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["DOCUMENTS", "IMAGES", "VIDEOS", "AUDIO", "ARCHIVES"],
+          "description": "File category bucket"
+        },
+        "folderId": {
+          "type": "string",
+          "description": "Optional parent folder document ID"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 10 custom string tags"
+        },
+        "starred": {
+          "type": "boolean",
+          "description": "Whether file is starred"
+        },
+        "trashed": {
+          "type": "boolean",
+          "description": "Whether file is in Trash"
+        },
+        "telegramFileId": {
+          "type": "string",
+          "description": "Telegram Bot API file_id"
+        },
+        "telegramMessageId": {
+          "type": "integer",
+          "description": "Telegram channel message_id"
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional user note attached to file"
+        },
+        "demoPreviewKey": {
+          "type": "string",
+          "description": "Optional local preview asset key for demo items"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of upload (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last metadata update (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "size",
+        "mimeType",
+        "category",
+        "tags",
+        "starred",
+        "trashed",
+        "telegramFileId",
+        "telegramMessageId",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/folders/{folderId}": {
+      "schema": { "$ref": "#/entities/VaultFolder" },
+      "description": "User-owned virtual folders"
+    },
+    "/users/{userId}/files/{fileId}": {
+      "schema": { "$ref": "#/entities/VaultFile" },
+      "description": "User-owned Telegram file metadata index"
+    }
+  }
+}
